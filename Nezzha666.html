@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulasi STS PKN Kelas 10</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+  :root{--merah:#c0392b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,#c0392b,#8e1a0e,#2c0a0a);min-height:100vh;color:#2d3436}
+  .page{display:none}.page.active{display:block}
+  #cover{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .cover-card{background:#fff;border-radius:24px;padding:46px 34px;max-width:450px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;overflow:hidden}
+  .cover-card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#c0392b,#e74c3c,#c0392b)}
+  .garuda{font-size:66px;margin-bottom:12px}
+  .badge{display:inline-block;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:20px;margin-bottom:16px}
+  .cover-card h1{font-size:22px;font-weight:700;margin-bottom:6px;line-height:1.3}
+  .cover-card h2{font-size:14px;font-weight:500;color:#c0392b;margin-bottom:22px}
+  .cover-info{background:#fff5f5;border:1px solid #ffd5d5;border-radius:13px;padding:14px;margin-bottom:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .info-item .val{font-size:20px;font-weight:700;color:#c0392b}
+  .info-item .lbl{font-size:11px;color:#636e72}
+  .fg{margin-bottom:12px;text-align:left}
+  .fg label{display:block;font-size:13px;font-weight:600;color:#636e72;margin-bottom:4px}
+  .fg input,.fg select{width:100%;padding:11px 14px;border:2px solid #ececec;border-radius:11px;font-size:14px;font-family:'Poppins',sans-serif;outline:none;transition:border-color .2s}
+  .fg input:focus,.fg select:focus{border-color:#c0392b}
+  .btn-start{width:100%;padding:14px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border:none;border-radius:13px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Poppins',sans-serif;transition:transform .2s,box-shadow .2s}
+  .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(192,57,43,.4)}
+  #ujian{min-height:100vh;padding:14px}
+  .uh{background:rgba(255,255,255,.15);backdrop-filter:blur(10px);border-radius:14px;padding:12px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;color:#fff;flex-wrap:wrap;gap:8px}
+  .uh h3{font-size:14px;font-weight:700}
+  .uh p{font-size:11px;opacity:.85}
+  .tb{background:rgba(255,255,255,.2);border-radius:11px;padding:7px 18px;text-align:center}
+  .tl{font-size:10px;opacity:.8;text-transform:uppercase;letter-spacing:1px}
+  .td{font-size:22px;font-weight:700}
+  .td.warning{color:#fdcb6e}.td.danger{color:#ff7675;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+  .ub{display:grid;grid-template-columns:1fr 230px;gap:14px;align-items:start}
+  @media(max-width:768px){.ub{grid-template-columns:1fr}.sb{order:-1}}
+  .sc{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.12)}
+  .sp{height:4px;background:#ecf0f1}.spb{height:100%;background:linear-gradient(90deg,#c0392b,#e74c3c);transition:width .4s}
+  .sh{padding:16px 20px 10px;border-bottom:1px solid #f5f5f5;display:flex;justify-content:space-between;align-items:center}
+  .sn{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;padding:5px 14px;border-radius:20px;font-size:13px;font-weight:700}
+  .st{font-size:11px;font-weight:600;color:#636e72;text-transform:uppercase;letter-spacing:1px}
+  .sq{padding:16px 20px;font-size:14px;line-height:1.7;font-weight:500}
+  .oc{padding:0 20px 20px;display:flex;flex-direction:column;gap:8px}
+  .ob{display:flex;align-items:flex-start;gap:11px;padding:11px 14px;border:2px solid #ececec;border-radius:12px;cursor:pointer;transition:all .2s;text-align:left;background:#fff;width:100%;font-family:'Poppins',sans-serif}
+  .ob:hover:not(.selected):not(.disabled){border-color:#c0392b;background:#fff5f5;transform:translateX(3px)}
+  .ob.selected{border-color:#c0392b;background:linear-gradient(135deg,#fff5f5,#ffe0de)}
+  .ob.correct{border-color:#00b894;background:#f0fff8}.ob.wrong{border-color:#e17055;background:#fff5f3}
+  .ob.disabled{cursor:default}
+  .oh{width:28px;height:28px;min-width:28px;border-radius:50%;background:#f5f6fa;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#636e72;transition:all .2s}
+  .ob.selected .oh{background:#c0392b;color:#fff}.ob.correct .oh{background:#00b894;color:#fff}.ob.wrong .oh{background:#e17055;color:#fff}
+  .ot{font-size:13px;line-height:1.5;color:#2d3436;padding-top:3px}
+  .ec{padding:0 20px 20px}
+  .ec textarea{width:100%;padding:13px;border:2px solid #ececec;border-radius:12px;font-family:'Poppins',sans-serif;font-size:13px;line-height:1.6;resize:vertical;min-height:140px;outline:none;transition:border-color .2s}
+  .ec textarea:focus{border-color:#c0392b}
+  .ek{display:none;margin-top:10px;background:#f0fff8;border:2px solid #00b894;border-radius:12px;padding:13px}
+  .ek.show{display:block}
+  .ekl{font-size:11px;font-weight:700;color:#00b894;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+  .ek p{font-size:13px;line-height:1.7;white-space:pre-line}
+  .nav{padding:12px 20px;display:flex;justify-content:space-between;border-top:1px solid #f5f5f5;gap:8px}
+  .bn{padding:9px 20px;border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:2px solid transparent;transition:all .2s}
+  .bp{background:#fff;border-color:#dfe6e9;color:#636e72}.bp:hover{border-color:#c0392b;color:#c0392b}
+  .bnx{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border:none}.bnx:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(192,57,43,.35)}
+  .sb{display:flex;flex-direction:column;gap:12px}
+  .sbc{background:#fff;border-radius:16px;padding:14px;box-shadow:0 8px 32px rgba(0,0,0,.12)}
+  .sbt{font-size:11px;font-weight:700;color:#636e72;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+  .ng{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .nb{aspect-ratio:1;border-radius:7px;border:2px solid #ececec;background:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;color:#636e72;display:flex;align-items:center;justify-content:center}
+  .nb:hover{border-color:#c0392b;color:#c0392b}.nb.current{border-color:#c0392b;background:#c0392b;color:#fff}.nb.dijawab{background:#dfe6e9;border-color:#dfe6e9;color:#2d3436}.nb.eb{font-size:9px}
+  .leg{display:flex;flex-direction:column;gap:6px}
+  .li{display:flex;align-items:center;gap:6px;font-size:11px;color:#636e72}
+  .ld{width:12px;height:12px;border-radius:3px;border:2px solid;flex-shrink:0}
+  .ld.b{border-color:#ececec;background:#fff}.ld.d{border-color:#dfe6e9;background:#dfe6e9}.ld.a{border-color:#c0392b;background:#c0392b}
+  .bsub{padding:12px;background:linear-gradient(135deg,#00b894,#00cec9);color:#fff;border:none;border-radius:13px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;cursor:pointer;width:100%;transition:all .2s}
+  .bsub:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,184,148,.35)}
+  #hasil{min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px}
+  .hc{background:#fff;border-radius:22px;max-width:640px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;margin:0 auto}
+  .hh{background:linear-gradient(135deg,#c0392b,#8e1a0e);padding:36px 28px;text-align:center;color:#fff}
+  .nc{width:115px;height:115px;border-radius:50%;background:rgba(255,255,255,.2);border:4px solid rgba(255,255,255,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 12px}
+  .na{font-size:38px;font-weight:800;line-height:1}.nl{font-size:11px;opacity:.8}
+  .hn{font-size:18px;font-weight:700;margin-bottom:3px}.hk{font-size:13px;opacity:.8}
+  .hp{display:inline-block;background:rgba(255,255,255,.25);padding:5px 16px;border-radius:20px;font-size:13px;font-weight:700;margin-top:10px}
+  .hs{padding:22px 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-bottom:1px solid #f5f5f5}
+  .sb2{text-align:center;background:#f8f9fa;border-radius:12px;padding:13px 8px}
+  .sv{font-size:24px;font-weight:800;margin-bottom:3px}
+  .sv.benar{color:#00b894}.sv.salah{color:#e17055}.sv.essay{color:#0984e3}
+  .sl{font-size:11px;color:#636e72}
+  .rs{padding:20px 26px}.rt{font-size:14px;font-weight:700;margin-bottom:12px}
+  .rl{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;padding-right:3px}
+  .ri{background:#f8f9fa;border-radius:10px;padding:11px 13px;display:flex;gap:11px;align-items:flex-start;border-left:4px solid}
+  .ri.benar{border-color:#00b894}.ri.salah{border-color:#e17055}
+  .rn{font-size:11px;font-weight:700;min-width:20px;color:#636e72}
+  .rso{font-size:12px;line-height:1.5;flex:1}
+  .rso .q{color:#2d3436;margin-bottom:3px}.rso .ak{font-size:11px;color:#636e72}.rso .ak span{font-weight:600}.rso .ab{font-size:11px;color:#00b894;font-weight:600}
+  .ha{padding:16px 26px 26px;display:flex;gap:10px;flex-wrap:wrap}
+  .bu{flex:1;padding:12px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border:none;border-radius:12px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;cursor:pointer;min-width:130px;transition:all .2s}
+  .bu:hover{transform:translateY(-2px)}.be{flex:1;padding:12px;background:linear-gradient(135deg,#0984e3,#74b9ff);color:#fff;border:none;border-radius:12px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;cursor:pointer;min-width:130px;transition:all .2s}
+  .be:hover{transform:translateY(-2px)}
+  #erp{min-height:100vh;padding:18px}
+  .erc{background:#fff;border-radius:20px;max-width:700px;margin:0 auto;box-shadow:0 8px 32px rgba(0,0,0,.2);overflow:hidden}
+  .erh{background:linear-gradient(135deg,#0984e3,#74b9ff);padding:22px 26px;color:#fff}
+  .erh h2{font-size:18px;font-weight:700;margin-bottom:3px}
+  .erh p{font-size:12px;opacity:.85}
+  .ei{padding:20px 26px;border-bottom:1px solid #f0f0f0}
+  .ein{font-size:11px;font-weight:700;color:#0984e3;text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+  .eiq{font-size:14px;font-weight:600;margin-bottom:10px;line-height:1.6}
+  .eal{font-size:11px;font-weight:600;color:#636e72;margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+  .eab{background:#f8f9fa;border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.6;min-height:55px;white-space:pre-wrap;margin-bottom:10px;border-left:3px solid #dfe6e9;color:#2d3436}
+  .ekl2{font-size:11px;font-weight:700;color:#00b894;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+  .ekb{background:#f0fff8;border:2px solid #00b894;border-radius:9px;padding:11px 13px;font-size:12px;line-height:1.7;white-space:pre-line;color:#2d3436}
+  .bback{display:block;width:fit-content;margin:18px auto;padding:11px 28px;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border:none;border-radius:11px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+  .mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center;padding:20px}
+  .mo.show{display:flex}
+  .mb{background:#fff;border-radius:18px;padding:28px;max-width:350px;width:100%;text-align:center}
+  .mi{font-size:44px;margin-bottom:12px}.mt{font-size:17px;font-weight:700;margin-bottom:7px}.md{font-size:13px;color:#636e72;margin-bottom:20px;line-height:1.6}
+  .mbs{display:flex;gap:10px}
+  .bcancel{flex:1;padding:10px;border:2px solid #dfe6e9;border-radius:10px;background:#fff;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;color:#636e72}
+  .bconfirm{flex:1;padding:10px;background:linear-gradient(135deg,#00b894,#00cec9);color:#fff;border:none;border-radius:10px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+  .rl::-webkit-scrollbar{width:4px}.rl::-webkit-scrollbar-thumb{background:#c0392b;border-radius:2px}
+  .note{font-size:11px;color:#aaa;margin-top:8px;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="cover" class="page active">
+  <div class="cover-card">
+    <div class="garuda">🦅</div>
+    <div class="badge">Simulasi STS</div>
+    <h1>Pendidikan Pancasila & Kewarganegaraan</h1>
+    <h2>Kelas X — Semester 1</h2>
+    <div class="cover-info">
+      <div class="info-item"><div class="val">30</div><div class="lbl">Pilihan Ganda</div></div>
+      <div class="info-item"><div class="val">10</div><div class="lbl">Essay</div></div>
+      <div class="info-item"><div class="val">90</div><div class="lbl">Menit</div></div>
+      <div class="info-item"><div class="val">100</div><div class="lbl">Nilai Maks</div></div>
+    </div>
+    <div class="fg"><label>Nama Lengkap</label><input type="text" id="inp-nama" placeholder="Masukkan nama lengkap kamu..."></div>
+    <div class="fg"><label>Kelas</label>
+      <select id="inp-kelas">
+        <option value="">-- Pilih Kelas --</option>
+        <option>X-1</option><option>X-2</option><option>X-3</option><option>X-4</option>
+        <option>X-5</option><option>X-6</option><option>X-IPA 1</option><option>X-IPA 2</option>
+        <option>X-IPS 1</option><option>X-IPS 2</option>
+      </select>
+    </div>
+    <button class="btn-start" onclick="mulai()">🚀 Mulai Ujian Sekarang</button>
+    <div class="note">Topik: Bhinneka Tunggal Ika · Ekonomi Pancasila · Gotong Royong</div>
+  </div>
+</div>
+
+<div id="ujian" class="page">
+  <div class="uh">
+    <div><h3 id="h-nama">—</h3><p id="h-kelas">—</p></div>
+    <div class="tb"><div class="tl">Waktu Tersisa</div><div class="td" id="timer">90:00</div></div>
+  </div>
+  <div class="ub">
+    <div class="sc">
+      <div class="sp"><div class="spb" id="pb"></div></div>
+      <div class="sh"><div class="sn" id="snl">Soal 1</div><div class="st" id="sst">Pilihan Ganda</div></div>
+      <div class="sq" id="sq"></div>
+      <div id="sk"></div>
+      <div class="nav">
+        <button class="bn bp" onclick="nav(-1)">← Sebelumnya</button>
+        <button class="bn bnx" id="bnx" onclick="handleNext()">Selanjutnya →</button>
+      </div>
+    </div>
+    <div class="sb">
+      <div class="sbc">
+        <div class="sbt">📋 Navigasi Soal</div>
+        <p style="font-size:10px;color:#636e72;margin-bottom:7px;font-weight:600">Pilihan Ganda</p>
+        <div class="ng" id="gpg"></div>
+        <p style="font-size:10px;color:#636e72;margin:9px 0 7px;font-weight:600">Essay</p>
+        <div class="ng" id="ge"></div>
+      </div>
+      <div class="sbc">
+        <div class="sbt">📖 Keterangan</div>
+        <div class="leg">
+          <div class="li"><div class="ld b"></div> Belum dijawab</div>
+          <div class="li"><div class="ld d"></div> Sudah dijawab</div>
+          <div class="li"><div class="ld a"></div> Soal aktif</div>
+        </div>
+      </div>
+      <button class="bsub" onclick="konfirmasi()">✅ Kumpulkan Jawaban</button>
+    </div>
+  </div>
+</div>
+
+<div id="hasil" class="page">
+  <div class="hc">
+    <div class="hh">
+      <div class="nc"><div class="na" id="h-nilai">0</div><div class="nl">NILAI</div></div>
+      <div class="hn" id="h-nama2">—</div><div class="hk" id="h-kelas2">—</div>
+      <div class="hp" id="h-pred">—</div>
+    </div>
+    <div class="hs">
+      <div class="sb2"><div class="sv benar" id="s-benar">0</div><div class="sl">✅ Benar (PG)</div></div>
+      <div class="sb2"><div class="sv salah" id="s-salah">0</div><div class="sl">❌ Salah (PG)</div></div>
+      <div class="sb2"><div class="sv essay" id="s-essay">30</div><div class="sl">📝 Nilai Essay*</div></div>
+    </div>
+    <div class="rs"><div class="rt">🔍 Review Jawaban Pilihan Ganda</div><div class="rl" id="rl"></div></div>
+    <p style="font-size:11px;color:#aaa;padding:0 26px;margin-bottom:4px">*Nilai essay 30 (maks). Koreksi manual oleh guru.</p>
+    <div class="ha">
+      <button class="bu" onclick="ulang()">🔄 Ulangi Ujian</button>
+      <button class="be" onclick="lihatEssay()">📝 Review Essay & Kunci</button>
+    </div>
+  </div>
+</div>
+
+<div id="erp" class="page">
+  <div class="erc">
+    <div class="erh"><h2>📝 Review Jawaban Essay</h2><p>Bandingkan jawabanmu dengan kunci di bawah</p></div>
+    <div id="erc-content"></div>
+    <button class="bback" onclick="showPage('hasil')">← Kembali ke Hasil</button>
+  </div>
+</div>
+
+<div class="mo" id="mo">
+  <div class="mb">
+    <div class="mi">📤</div>
+    <div class="mt">Kumpulkan Jawaban?</div>
+    <div class="md" id="mo-desc"></div>
+    <div class="mbs">
+      <button class="bcancel" onclick="tutupModal()">Periksa Lagi</button>
+      <button class="bconfirm" onclick="submit()">Ya, Kumpulkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const PG=[
+  {q:"Semboyan Bhinneka Tunggal Ika secara etimologi berasal dari bahasa Jawa Kuno yang berarti...",o:["Berbeda-beda namun tetap bersatu jua","Terpecah belah namun tetap satu tujuan","Beragam suku namun satu bangsa","Beraneka ragam tetapi tetap satu","Perbedaan adalah kekuatan bangsa"],j:3},
+  {q:'Nama pujangga yang menuliskan frasa "Bhinneka Tunggal Ika" dalam kitab Sutasoma adalah...',o:["Mpu Prapanca","Mpu Sedah","Mpu Tantular","Mpu Panuluh","Mpu Gandring"],j:2},
+  {q:"Bhinneka Tunggal Ika pertama kali diusulkan menjadi semboyan negara oleh...",o:["Ir. Soekarno","Moh. Hatta","Mohammad Yamin","I Gusti Bagus Sugriwa","Ahmad Subardjo"],j:3},
+  {q:'Makna "Tan Hana Dharma Mangrwa" yang mengikuti kalimat Bhinneka Tunggal Ika dalam kitab aslinya adalah...',o:["Tiada kebenaran yang mendua","Janganlah terpecah belah","Persatuan adalah segalanya","Keragaman adalah rahmat","Satu nusa satu bangsa"],j:0},
+  {q:"Integrasi nasional dalam bingkai Bhinneka Tunggal Ika merupakan proses...",o:["Penyeragaman seluruh budaya daerah","Penyatuan berbagai kelompok sosial dan budaya dalam satu kesatuan wilayah","Penghapusan identitas lokal demi identitas nasional","Pembentukan negara baru yang bersifat tunggal","Penguasaan budaya dominan terhadap budaya minoritas"],j:1},
+  {q:"Tantangan terbesar dalam menjaga kebhinnekaan di era digital saat ini adalah...",o:["Kurangnya akses internet","Maraknya hoaks dan ujaran kebencian berbau SARA","Tingginya biaya pendidikan","Masuknya investasi asing","Kurangnya jumlah penduduk"],j:1},
+  {q:"Sikap yang harus dihindari untuk menjaga keutuhan bangsa yang beragam adalah...",o:["Toleransi","Etnosentrisme","Empati","Kerja sama","Akomodatif"],j:1},
+  {q:"Fungsi utama dari semboyan Bhinneka Tunggal Ika bagi bangsa Indonesia adalah...",o:["Sebagai pelengkap lambang negara","Sebagai alat pemersatu bangsa","Sebagai identitas di mata internasional","Sebagai pembeda dengan bangsa lain","Sebagai simbol kekuatan militer"],j:1},
+  {q:"Perasaan bangga terhadap bangsa sendiri namun merendahkan bangsa lain disebut...",o:["Nasionalisme","Patriotisme","Chauvinisme","Sukuisme","Liberalisme"],j:2},
+  {q:"Keragaman budaya di Indonesia harus dipandang sebagai...",o:["Beban pembangunan","Pemicu konflik yang abadi","Kekayaan dan modal dasar pembangunan","Penghambat kemajuan teknologi","Alasan untuk memisahkan diri"],j:2},
+  {q:"Landasan utama Sistem Ekonomi Pancasila tercantum dalam UUD NRI 1945 pasal...",o:["27","30","33","34","36"],j:2},
+  {q:"Asas utama yang mendasari sistem ekonomi Indonesia menurut Pasal 33 ayat 1 adalah...",o:["Persaingan bebas","Kekeluargaan","Profit orientasi","Individualisme","Efisiensi pasar"],j:1},
+  {q:"Cabang-cabang produksi yang penting bagi negara dan menguasai hajat hidup orang banyak dikuasai oleh...",o:["Pihak swasta asing","Konglomerat lokal","Negara","Koperasi Unit Desa","Individu berprestasi"],j:2},
+  {q:"Tujuan akhir dari pengelolaan bumi, air, dan kekayaan alam oleh negara adalah...",o:["Menambah devisa negara","Sebesar-besarnya kemakmuran rakyat","Membiayai operasional pemerintah","Menguasai pasar internasional","Menciptakan lapangan kerja bagi aparatur negara"],j:1},
+  {q:'Mohammad Hatta menyebutkan bahwa "Soko Guru" perekonomian Indonesia adalah...',o:["Bank Indonesia","BUMN","Koperasi","UMKM","Bursa Efek"],j:2},
+  {q:"Salah satu ciri negatif yang harus dihindari dalam ekonomi Pancasila adalah etatisme, yaitu...",o:["Persaingan bebas yang saling menjatuhkan","Dominasi negara yang mematikan potensi ekonomi rakyat","Adanya monopoli oleh pihak swasta","Sistem bagi hasil yang tidak adil","Ketergantungan pada utang luar negeri"],j:1},
+  {q:"Sistem Ekonomi Pancasila berada di antara sistem ekonomi liberal dan sosialis, artinya...",o:["Mengambil sisi buruk keduanya","Menggabungkan persaingan bebas dengan penguasaan total negara","Menyeimbangkan antara kepentingan individu dan kepentingan umum","Hanya fokus pada sektor pertanian","Tidak memiliki aturan yang jelas"],j:2},
+  {q:"Perekonomian nasional diselenggarakan berdasar atas demokrasi ekonomi dengan prinsip...",o:["Keadilan sosial bagi seluruh rakyat","Keuntungan perusahaan yang maksimal","Penguasaan sumber daya oleh pemilik modal","Kemerdekaan pasar tanpa campur tangan pemerintah","Keberlanjutan lingkungan tanpa memperhatikan biaya"],j:0},
+  {q:"Dalam ekonomi Pancasila, peranan pemerintah adalah sebagai...",o:["Pemilik tunggal seluruh alat produksi","Penonton dalam persaingan pasar","Perencana, pembimbing, dan pengarah ekonomi","Penjamin keuntungan investor asing","Penentu harga seluruh barang secara mutlak"],j:2},
+  {q:"Manakah yang termasuk implementasi ekonomi Pancasila di tingkat desa?",o:["Pembukaan cabang bank asing","Adanya pasar kaget","Pembentukan Badan Usaha Milik Desa (BUMDes)","Penjualan lahan desa ke pengembang","Sistem ijon"],j:2},
+  {q:'"Gotong" berarti mengangkat dan "Royong" berarti...',o:["Berat","Sendiri","Bersama-sama","Cepat","Ikhlas"],j:2},
+  {q:"Gotong royong merupakan kepribadian bangsa Indonesia yang sudah ada sejak...",o:["Zaman penjajahan Belanda","Indonesia merdeka","Zaman nenek moyang/prasejarah","Masa Orde Baru","Reformasi 1998"],j:2},
+  {q:"Inti dari Pancasila menurut Soekarno jika diringkas menjadi satu sila adalah...",o:["Ketuhanan","Demokrasi","Nasionalisme","Gotong Royong","Kemanusiaan"],j:3},
+  {q:"Contoh gotong royong yang bersifat tolong-menolong adalah...",o:["Membersihkan selokan desa","Membangun jembatan penghubung","Membantu tetangga yang sedang mengadakan hajatan","Memperbaiki jalan raya yang rusak","Menanam pohon di hutan lindung"],j:2},
+  {q:"Nilai moral utama yang terkandung dalam kegiatan gotong royong adalah...",o:["Materialisme","Individualisme","Solidaritas dan kekeluargaan","Kompetisi","Liberalisme"],j:2},
+  {q:"Gotong royong dapat mempererat persatuan karena...",o:["Memberikan keuntungan finansial","Menghilangkan perbedaan kasta dan status sosial saat bekerja","Memaksa orang untuk bekerja tanpa bayaran","Mengurangi tugas pemerintah","Menjamin keamanan wilayah"],j:1},
+  {q:"Salah satu kendala memudarnya semangat gotong royong di daerah perkotaan adalah...",o:["Tingginya tingkat pendidikan","Gaya hidup yang lebih individualistis","Banyaknya jumlah lapangan kerja","Luasnya wilayah kota","Kemajuan transportasi"],j:1},
+  {q:"Manfaat gotong royong dalam pembangunan nasional adalah...",o:["Mempercepat penyelesaian pekerjaan dan menghemat biaya","Menjadikan Indonesia negara adidaya","Mengganti peran teknologi mesin","Menghilangkan kebutuhan akan investasi asing","Mengurangi pajak masyarakat"],j:0},
+  {q:"Kerja bakti merupakan jenis gotong royong yang bertujuan untuk...",o:["Kepentingan pribadi","Kepentingan kelompok kecil","Kepentingan umum/masyarakat luas","Mencari popularitas","Memenuhi kewajiban hukum"],j:2},
+  {q:"Bentuk gotong royong yang dilakukan mahasiswa dalam bidang pendidikan contohnya adalah...",o:["Menyontek bersama saat ujian","Berdiskusi dalam kelompok belajar untuk memecahkan masalah","Membayar orang lain untuk mengerjakan tugas","Bolos kuliah secara massal","Merusak fasilitas kampus saat demonstrasi"],j:1},
+];
+const ES=[
+  {q:"Sebutkan Pasal 33 ayat 1 sampai 5 UUD NRI 1945! (WAJIB)",k:"Ayat 1: Perekonomian disusun sebagai usaha bersama berdasar atas asas kekeluargaan.\n\nAyat 2: Cabang-cabang produksi yang penting bagi negara dan yang menguasai hajat hidup orang banyak dikuasai oleh negara.\n\nAyat 3: Bumi dan air dan kekayaan alam yang terkandung di dalamnya dikuasai oleh negara dan dipergunakan untuk sebesar-besar kemakmuran rakyat.\n\nAyat 4: Perekonomian nasional diselenggarakan berdasar atas demokrasi ekonomi dengan prinsip kebersamaan, efisiensi berkeadilan, berkelanjutan, berwawasan lingkungan, kemandirian, serta dengan menjaga keseimbangan kemajuan dan kesatuan ekonomi nasional.\n\nAyat 5: Ketentuan lebih lanjut mengenai pelaksanaan pasal ini diatur dalam undang-undang."},
+  {q:"Sebutkan bunyi Pasal 36A UUD NRI 1945! (WAJIB)",k:"Lambang Negara ialah Garuda Pancasila dengan semboyan Bhinneka Tunggal Ika."},
+  {q:"Jelaskan sejarah singkat penemuan semboyan Bhinneka Tunggal Ika dalam kitab Sutasoma!",k:"Bhinneka Tunggal Ika berasal dari kitab Sutasoma karangan Mpu Tantular pada masa Kerajaan Majapahit (abad ke-14). Frasa ini terdapat dalam pupuh 139 bait 5. Saat penyusunan lambang negara, I Gusti Bagus Sugriwa mengusulkan frasa ini sebagai semboyan negara, dan resmi ditetapkan melalui Peraturan Pemerintah No. 66 Tahun 1951."},
+  {q:"Mengapa Indonesia memilih Sistem Ekonomi Pancasila daripada Sistem Ekonomi Kapitalis?",k:"Indonesia memilih Sistem Ekonomi Pancasila karena lebih sesuai nilai-nilai bangsa: kebersamaan, kekeluargaan, dan keadilan sosial. Sistem kapitalis cenderung menciptakan ketimpangan karena berpusat pada kepentingan individu. Sistem Ekonomi Pancasila menyeimbangkan peran negara, swasta, dan koperasi untuk kemakmuran seluruh rakyat sesuai amanat UUD 1945 Pasal 33."},
+  {q:'Jelaskan perbedaan antara gotong royong dalam bentuk "Kerja Bakti" dan "Tolong Menolong"!',k:"Kerja Bakti: kegiatan bersama untuk kepentingan umum/masyarakat luas, tidak mengharapkan imbalan. Contoh: membersihkan selokan, membangun fasilitas umum.\n\nTolong Menolong: kegiatan membantu seseorang/kelompok yang membutuhkan secara personal. Contoh: membantu tetangga yang sedang hajatan atau terkena musibah."},
+  {q:"Bagaimana cara menjaga kerukunan dalam keberagaman (Bhinneka Tunggal Ika) di lingkungan sekolah?",k:"1. Berteman tanpa membeda-bedakan SARA.\n2. Menghargai teman yang berbeda keyakinan.\n3. Tidak menggunakan ujaran kebencian.\n4. Berpartisipasi dalam kegiatan yang merayakan keberagaman.\n5. Menyelesaikan konflik secara musyawarah dan mufakat."},
+  {q:'Apa maksud dari pernyataan Mohammad Hatta bahwa koperasi adalah "Soko Guru" ekonomi Indonesia?',k:'"Soko Guru" berarti tiang utama/fondasi. Hatta menyebut koperasi sebagai soko guru karena koperasi paling sesuai jiwa bangsa: mengutamakan kekeluargaan, kebersamaan, dan gotong royong. Koperasi mensejahterakan anggota secara kolektif tanpa eksploitasi, menjadi penyeimbang kepentingan individu dan masyarakat.'},
+  {q:"Sebutkan 3 manfaat nyata dari membudayakan gotong royong bagi kehidupan berbangsa!",k:"1. Memperkuat persatuan dan kesatuan bangsa, karena masyarakat dari berbagai latar belakang bersatu dalam satu tujuan.\n\n2. Mempercepat pembangunan dan menghemat biaya, karena pekerjaan diselesaikan bersama.\n\n3. Mempererat hubungan sosial dan solidaritas antarwarga, menciptakan lingkungan yang harmonis."},
+  {q:"Jelaskan hubungan antara sila ke-3 Pancasila (Persatuan Indonesia) dengan konsep Bhinneka Tunggal Ika!",k:"Sila ke-3 Pancasila merupakan perwujudan konkret dari Bhinneka Tunggal Ika. Bhinneka Tunggal Ika mengakui keberagaman suku, budaya, agama, dan bahasa, namun menegaskan semua perbedaan harus bersatu dalam satu identitas nasional. Sila ke-3 menjadi dasar hukum dan moral yang mewajibkan setiap warga mengutamakan persatuan."},
+  {q:"Bagaimana transformasi bentuk gotong royong di era digital (seperti crowdfunding) dapat membantu masyarakat?",k:"Crowdfunding adalah gotong royong digital — banyak orang kolektif mengumpulkan dana melalui platform online untuk tujuan bersama. Ini merupakan transformasi nilai gotong royong yang memungkinkan partisipasi lebih luas tanpa batasan geografis. Contoh manfaat: membantu biaya pengobatan, mendanai UMKM, atau membantu korban bencana secara cepat."},
+];
+
+let cur=0, jaw=new Array(40).fill(null), nama='', kelas='', timerInt=null, waktu=90*60, selesai=false;
+const H=['A','B','C','D','E'];
+
+function mulai(){
+  nama=document.getElementById('inp-nama').value.trim();
+  kelas=document.getElementById('inp-kelas').value;
+  if(!nama){alert('Masukkan nama kamu!');return;}
+  if(!kelas){alert('Pilih kelas kamu!');return;}
+  document.getElementById('h-nama').textContent=nama;
+  document.getElementById('h-kelas').textContent='Kelas '+kelas;
+  buatGrid(); tampil(0); startTimer(); showPage('ujian');
+}
+
+function buatGrid(){
+  const gp=document.getElementById('gpg'), ge=document.getElementById('ge');
+  gp.innerHTML=''; ge.innerHTML='';
+  for(let i=0;i<30;i++){const b=document.createElement('button');b.className='nb';b.textContent=i+1;b.id='nb-'+i;b.onclick=()=>tampil(i);gp.appendChild(b);}
+  for(let i=0;i<10;i++){const b=document.createElement('button');b.className='nb eb';b.textContent='E'+(i+1);b.id='nb-'+(i+30);b.onclick=()=>tampil(i+30);ge.appendChild(b);}
+}
+
+function tampil(idx){
+  cur=idx;
+  const pg=idx<30, si=pg?idx:idx-30, s=pg?PG[si]:ES[si];
+  document.getElementById('snl').textContent=pg?'Soal '+(idx+1):'Essay '+(si+1);
+  document.getElementById('sst').textContent=pg?'Pilihan Ganda':'Uraian / Essay';
+  document.getElementById('sq').textContent=s.q;
+  document.getElementById('pb').style.width=((idx+1)/40*100)+'%';
+  const sk=document.getElementById('sk');
+  if(pg){
+    let h='<div class="oc">';
+    s.o.forEach((op,i)=>{
+      let c='';
+      if(selesai){if(i===s.j)c='correct disabled';else if(jaw[idx]===i)c='wrong disabled';else c='disabled';}
+      else if(jaw[idx]===i)c='selected';
+      h+=`<button class="ob ${c}" onclick="pilih(${i})"><div class="oh">${H[i]}</div><div class="ot">${op}</div></button>`;
+    });
+    h+='</div>';sk.innerHTML=h;
+  }else{
+    const v=jaw[idx]||'',ro=selesai?'readonly':'',ks=selesai?'show':'';
+    sk.innerHTML=`<div class="ec"><textarea id="eta" placeholder="Tuliskan jawaban kamu di sini..." oninput="saveEssay(this.value)" ${ro}>${v}</textarea><div class="ek ${ks}"><div class="ekl">📚 Kunci Jawaban</div><p>${s.k}</p></div></div>`;
+  }
+  const bn=document.getElementById('bnx');
+  bn.textContent=idx===39?(selesai?'Lihat Hasil 🏆':'Kumpulkan ✅'):'Selanjutnya →';
+  updGrid();
+}
+
+function pilih(i){if(selesai)return;jaw[cur]=i;tampil(cur);}
+function saveEssay(v){jaw[cur]=v;updGrid();}
+function nav(d){const n=cur+d;if(n>=0&&n<=39)tampil(n);}
+function handleNext(){if(cur===39){if(selesai)showPage('hasil');else konfirmasi();}else nav(1);}
+
+function updGrid(){
+  for(let i=0;i<40;i++){
+    const b=document.getElementById('nb-'+i);if(!b)continue;
+    b.className='nb'+(i>=30?' eb':'');
+    if(i===cur)b.classList.add('current');
+    else if(jaw[i]!==null&&jaw[i]!=='')b.classList.add('dijawab');
+  }
+}
+
+function startTimer(){
+  timerInt=setInterval(()=>{
+    waktu--;
+    const m=String(Math.floor(waktu/60)).padStart(2,'0'),s=String(waktu%60).padStart(2,'0');
+    const el=document.getElementById('timer');
+    el.textContent=m+':'+s;el.className='td';
+    if(waktu<=300)el.classList.add('warning');
+    if(waktu<=60)el.classList.add('danger');
+    if(waktu<=0){clearInterval(timerInt);submit();}
+  },1000);
+}
+
+function konfirmasi(){
+  const dj=jaw.slice(0,30).filter(j=>j!==null).length;
+  const de=jaw.slice(30).filter(j=>j!==null&&j!=='').length;
+  document.getElementById('mo-desc').innerHTML=`Dijawab <strong>${dj}/30</strong> PG dan <strong>${de}/10</strong> essay.<br><br>${dj+de<40?'⚠️ Masih ada soal belum dijawab.':'✅ Semua soal sudah dijawab!'}`;
+  document.getElementById('mo').classList.add('show');
+}
+function tutupModal(){document.getElementById('mo').classList.remove('show');}
+
+function submit(){
+  tutupModal();clearInterval(timerInt);selesai=true;
+  let benar=0;PG.forEach((s,i)=>{if(jaw[i]===s.j)benar++;});
+  const salah=jaw.slice(0,30).filter(j=>j!==null).length-benar;
+  const nilai=Math.round((benar/30)*70)+30;
+  const pred=nilai>=90?'🏆 Sangat Baik':nilai>=80?'⭐ Baik':nilai>=70?'✅ Cukup':'📚 Perlu Belajar Lagi';
+  document.getElementById('h-nilai').textContent=nilai;
+  document.getElementById('h-nama2').textContent=nama;
+  document.getElementById('h-kelas2').textContent='Kelas '+kelas;
+  document.getElementById('h-pred').textContent=pred;
+  document.getElementById('s-benar').textContent=benar;
+  document.getElementById('s-salah').textContent=salah;
+  let html='';
+  PG.forEach((s,i)=>{
+    const ok=jaw[i]===s.j;
+    html+=`<div class="ri ${ok?'benar':'salah'}"><div class="rn">${i+1}</div><div class="rso">
+      <div class="q">${s.q.length>72?s.q.slice(0,72)+'...':s.q}</div>
+      <div class="ak">Jawabanmu: <span>${jaw[i]!==null?H[jaw[i]]+'. '+s.o[jaw[i]]:'Tidak dijawab'}</span></div>
+      ${!ok?`<div class="ab">✅ Kunci: ${H[s.j]}. ${s.o[s.j]}</div>`:''}
+    </div></div>`;
+  });
+  document.getElementById('rl').innerHTML=html;
+  showPage('hasil');
+}
+
+function lihatEssay(){
+  let html='';
+  ES.forEach((s,i)=>{
+    const jw=jaw[i+30]||'';
+    html+=`<div class="ei"><div class="ein">Essay ${i+1}</div><div class="eiq">${s.q}</div>
+      <div class="eal">✏️ Jawabanmu</div>
+      <div class="eab">${jw||'<em style="color:#aaa">Tidak dijawab</em>'}</div>
+      <div class="ekl2">📚 Kunci Jawaban</div>
+      <div class="ekb">${s.k}</div></div>`;
+  });
+  document.getElementById('erc-content').innerHTML=html;
+  showPage('erp');
+}
+
+function ulang(){jaw=new Array(40).fill(null);cur=0;waktu=90*60;selesai=false;clearInterval(timerInt);showPage('cover');}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+</script>
+</body>
+</html>
